@@ -6,7 +6,6 @@ import java.io.PrintWriter;
 
 public class LZWBinFa {
 
-    // A beágyazott Csomopont osztály (C++-ban is class Csomopont volt)
     private class Csomopont {
         private char betu;
         private Csomopont balNulla;
@@ -35,16 +34,14 @@ public class LZWBinFa {
         fa = gyoker;
     }
 
-    // A C++ verzió "void operator<< (char b)" túlterhelése.
-    // Mivel a Java nem támogatja az operátor túlterhelést, itt egy push() metódust használunk.
     public void push(char b) {
         if (b == '0') {
             if (fa.nullasGyermek() == null) {
                 Csomopont uj = new Csomopont('0');
                 fa.ujNullasGyermek(uj);
-                fa = gyoker; // Visszaállunk a gyökérre
+                fa = gyoker;
             } else {
-                fa = fa.nullasGyermek(); // Rálépünk a gyermekre
+                fa = fa.nullasGyermek();
             }
         } else {
             if (fa.egyesGyermek() == null) {
@@ -57,7 +54,6 @@ public class LZWBinFa {
         }
     }
 
-    // --- Kiíró és bejáró metódusok ---
 
     public void kiir(PrintWriter os) {
         melyseg = 0;
@@ -76,8 +72,6 @@ public class LZWBinFa {
             --melyseg;
         }
     }
-
-    // --- Statisztikákat számoló metódusok ---
 
     public int getMelyseg() {
         melyseg = maxMelyseg = 0;
@@ -142,7 +136,6 @@ public class LZWBinFa {
         }
     }
 
-    // --- Parancssori paraméterek és főprogram ---
 
     public static void usage() {
         System.out.println("Usage: java LZWBinFa in_file -o out_file");
@@ -161,38 +154,34 @@ public class LZWBinFa {
         }
         String outFile = args[2];
 
-        // Fájlok megnyitása: FileInputStream a bináris olvasáshoz, PrintWriter a szöveges íráshoz
         try (FileInputStream beFile = new FileInputStream(inFile);
              PrintWriter kiFile = new PrintWriter(new FileWriter(outFile))) {
 
             LZWBinFa binFa = new LZWBinFa();
             int b;
 
-            // Az első (vezető) sort átugorjuk a 0x0a (újsor) karakterig
             while ((b = beFile.read()) != -1) {
                 if (b == 0x0a) break;
             }
 
             boolean kommentben = false;
 
-            // Fájl érdemi részének olvasása bájtonként
             while ((b = beFile.read()) != -1) {
 
-                if (b == 0x3e) { // '>' karakter
+                if (b == 0x3e) {
                     kommentben = true;
                     continue;
                 }
 
-                if (b == 0x0a) { // újsor
+                if (b == 0x0a) {
                     kommentben = false;
                     continue;
                 }
 
                 if (kommentben) continue;
 
-                if (b == 0x4e) continue; // 'N' betű
+                if (b == 0x4e) continue;
 
-                // A beolvasott bájt bitjeinek vizsgálata (balról jobbra)
                 for (int i = 0; i < 8; ++i) {
                     if ((b & 0x80) != 0) {
                         binFa.push('1');
@@ -203,7 +192,6 @@ public class LZWBinFa {
                 }
             }
 
-            // Eredmények kiíratása
             binFa.kiir(kiFile);
             kiFile.println("depth = " + binFa.getMelyseg());
             kiFile.println("mean = " + binFa.getAtlag());
